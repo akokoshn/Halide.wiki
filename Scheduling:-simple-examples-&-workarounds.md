@@ -101,6 +101,17 @@ func.update(0).gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ``` 
 Both definition and update steps will be executed on GPU: produce 2 kernels which executed in order and use shared memory.
 
-And finally few short advises:
+**And finally few short advises:**
 * When used `child.compute_at(parent, var)` `parent` must has `compute_root` or be output (root) function.
-* 
+* Can't use RDom at pure definition. It's leads error `Reduction domian referenced in pure definition`. For example:
+```
+RDom r (0, 10);
+func(x) = input(x + r.x);
+```
+FAIL
+```
+RDom r (0, 10);
+func(x) = 0;
+func(x) += input(x + r.x);
+```
+PASS
