@@ -99,4 +99,4 @@ Update step (`input(x) * 10`) will be executed on CPU. Alse this scheduling lead
 func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 func.update(0).gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ``` 
-Both definition and update steps will be executed on GPU.
+Both definition and update steps will be executed on GPU: produce 2 kernels which executed in order and use shared memory.
