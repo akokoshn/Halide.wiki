@@ -55,7 +55,7 @@ func.compute_at(root_func, yi);
 root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ```
 Produce one kernel which calculate `func(x, y)` at for one line (x dimension) and use calculated values for `root_func(x, y)`.
-All 16 threads calculates `func(x, y)`, so this scheduling leads extra calculation. 
+Run 4 threads each of them calculates `func(x, y)` for one line (x dimension).
 ```
 __kernel void kernel_output(...) {
     ...
@@ -64,7 +64,7 @@ __kernel void kernel_output(...) {
         float u17 = float_from_bits(1092616192 /* 10 */);
         float u18 = u16 * u17;
         int u19 = func_s0_x - u14;
-        func[u19] = u18;
+        func[u19] = u18; // func[] - private for one thread
     float u20 = func[___thread_id_x];
     float u21 = float_from_bits(1092616192 /* 10 */);
     float u22 = u20 + u21;
