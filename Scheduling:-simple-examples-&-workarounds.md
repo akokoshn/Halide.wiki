@@ -115,3 +115,5 @@ func(x) = 0;
 func(x) += input(x + r.x);
 ```
 PASS
+
+* `select(<condition>: <exp1>, <exp2>)` - calculated both `exp1` and `exp2`
