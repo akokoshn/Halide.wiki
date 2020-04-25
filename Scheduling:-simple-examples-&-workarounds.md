@@ -82,9 +82,21 @@ func.compute_at(root_func, yo);
 
 You can find explanation how to use `.update` in [tutorial](https://halide-lang.org/docs/tutorial_2lesson_09_update_definitions_8cpp-example.html).
 
-Just one thing regarding execution on GPU:
+Just one thing regarding execution on GPU: need to set `gpu_tile` / `gpu_threads` for each update step otherwise part of pipeline will be executed on CPU.
+
+For example:
 ```
-func(x) = 0;
-func(x) += input(x) * 10;
+func(x) = 0;// definition
+func(x) += input(x) * 10;// update step 0
 ```
+>Case #1
 ```
+func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+```
+Update step (`input(x) * 10`) will be executed on CPU. Alse this scheduling leads copy result of definition step from GPU to CPU.
+>Case #2
+```
+func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+func.update(0).gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+``` 
+Both definition and update steps will be executed on GPU.
