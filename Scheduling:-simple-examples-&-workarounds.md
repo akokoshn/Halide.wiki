@@ -1,13 +1,13 @@
 1. **compute_at in case of optimization for GPU:**
 ```
 func(x, y) = input(x, y) * 10;
-root_func(x, y)  = blur_d_y(x, y) + 10;
+root_func(x, y)  = func(x, y) + 10;
 ```
 >Case #1
 ```
-root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4)
+root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ```
-produce one kernel which process one element in block 4x4:
+Produce one kernel which process one element in block 4x4:
 ```
 __kernel void kernel_output(...) {
     ...
@@ -18,3 +18,62 @@ __kernel void kernel_output(...) {
     root_func[u5] = u4;
 }
 ```
+>Case #2
+```
+func.compute_at(root_func, xo);
+root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+```
+Produce one kernel with `barrier` for wait calculation `func(x, y)` at all pixels of the block 4x4.
+(one thread calculate `func(x, y)`, 15 - wait):
+```
+__kernel void kernel_output(...) {
+    ...
+    if(___thread_id_y < 1 && ___thread_id_x < 1)
+        for (y [0,4])
+            for (x [0,4])
+                float u23 = input[u22];
+                float u24 = float_from_bits(1092616192 /* 10 */);
+                float u25 = u23 * u24;
+                ((__address_space___shared float *)__shared)[u26] = u25;
+        barrier(CLK_LOCAL_MEM_FENCE);
+        float u32 = ((__address_space___shared float *)__shared)[u31];
+        float u33 = float_from_bits(1092616192 /* 10 */);
+        float u34 = u32 + u33;
+        root_func[u25] = u34;
+}
+```
+>Cases #3
+```
+func.compute_at(root_func, xi);
+root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+```
+Produce the same result as case #1
+
+>Case #4
+```
+func.compute_at(root_func, yi);
+root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
+```
+Produce one kernel which calculate `func(x, y)` at for one line (x dimension) and use calculated values for `root_func(x, y)`.
+All 16 threads calculates `func(x, y)`, so this scheduling leads extra calculation. 
+```
+__kernel void kernel_output(...) {
+    ...
+    for (x [0, 4])
+        float u16 = input[u15];
+        float u17 = float_from_bits(1092616192 /* 10 */);
+        float u18 = u16 * u17;
+        int u19 = func_s0_x - u14;
+        func[u19] = u18;
+    float u20 = func[___thread_id_x];
+    float u21 = float_from_bits(1092616192 /* 10 */);
+    float u22 = u20 + u21;
+    root_func[u25] = u22;
+}
+```
+>Follow schedulings lead fail generation function:
+```
+func.compute_at(root_func, x);
+func.compute_at(root_func, y);
+func.compute_at(root_func, yo);
+``` 
