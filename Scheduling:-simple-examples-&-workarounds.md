@@ -54,8 +54,8 @@ Produce the same result as case #1
 func.compute_at(root_func, yi);
 root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ```
-Produce one kernel which calculate `func(x, y)` at for one line (x dimension) and use calculated values for `root_func(x, y)`.
-Run 4 threads each of them calculates `func(x, y)` for one line (x dimension).
+Produce one kernel which calculate `func(x, y)` for one line (x dimension) and use calculated values for `root_func(x, y)`.
+Run 4 threads each of them calculates `func(x, y)` for x dimension.
 ```
 __kernel void kernel_output(...) {
     ...
@@ -77,3 +77,14 @@ func.compute_at(root_func, x);
 func.compute_at(root_func, y);
 func.compute_at(root_func, yo);
 ``` 
+
+2. **update(n) in case of optimization for GPU:**
+
+You can find explanation how to use `.update` in [tutorial](https://halide-lang.org/docs/tutorial_2lesson_09_update_definitions_8cpp-example.html).
+
+Just one thing regarding execution on GPU:
+```
+func(x) = 0;
+func(x) += input(x) * 10;
+```
+```
