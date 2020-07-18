@@ -1,4 +1,13 @@
+I would like to share some experience which may be useful when you write your algorithm on Halide. It doesn't cover all functionality, just some interesting cases.
+
 1. **compute_at in case of optimization for GPU:**
+
+
+`compute_at` force calculate intermediate steps (intermediate functions). This scheduling can be used for synchronization in-place algorithms or distribute execution of between CPU and GPU.
+
+
+Let's look at the simple example: `pixel * 10 + 10` for each pixel of input image:
+
 ```
 func(x, y) = input(x, y) * 10;
 root_func(x, y)  = func(x, y) + 10;
@@ -93,7 +102,7 @@ func(x) += input(x) * 10;// update step 0
 ```
 func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
 ```
-Update step (`input(x) * 10`) will be executed on CPU. Alse this scheduling leads copy result of definition step from GPU to CPU.
+Update step (`input(x) * 10`) will be executed on CPU. Also this scheduling leads copy result of definition step from GPU to CPU.
 >Case #2
 ```
 func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
