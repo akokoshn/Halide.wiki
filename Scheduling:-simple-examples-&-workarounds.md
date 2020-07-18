@@ -12,6 +12,9 @@ Let's look at the simple example: `pixel * 10 + 10` for each pixel of input imag
 func(x, y) = input(x, y) * 10;
 root_func(x, y)  = func(x, y) + 10;
 ```
+
+![](https://user-images.githubusercontent.com/8722837/87857965-7748db80-c933-11ea-887f-b756e35a1cf5.png)
+
 >Case #1
 ```
 root_func.gpu_tile(x, y, xo, yo, xi, yi, 4, 4);
@@ -27,6 +30,9 @@ __kernel void kernel_output(...) {
     root_func[u5] = u4;
 }
 ```
+
+![](https://user-images.githubusercontent.com/8722837/87857972-8af44200-c933-11ea-85c5-7364b34f2a0d.png)
+
 >Case #2
 ```
 func.compute_at(root_func, xo);
@@ -51,6 +57,9 @@ __kernel void kernel_output(...) {
         root_func[u25] = u34;
 }
 ```
+
+![](https://user-images.githubusercontent.com/8722837/87857981-9c3d4e80-c933-11ea-8a6f-4684fe93d914.png)
+
 >Cases #3
 ```
 func.compute_at(root_func, xi);
@@ -80,6 +89,9 @@ __kernel void kernel_output(...) {
     root_func[u25] = u22;
 }
 ```
+
+![](https://user-images.githubusercontent.com/8722837/87858001-b0814b80-c933-11ea-9590-c1a404a383b0.png)
+
 >Follow schedulings lead fail generation function:
 ```
 func.compute_at(root_func, x);
